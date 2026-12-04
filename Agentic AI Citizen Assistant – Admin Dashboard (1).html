@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Agentic AI Citizen Assistant – Admin Dashboard</title>
+<style>
+:root{--bg:#f3f5f9;--surface:#fff;--ink:#14213d;--muted:#5b6578;--line:#dde2ec;--accent:#1f4fd8;--real:#157347;--real-bg:#dff3e8;--sim:#9a5b00;--sim-bg:#fdecc8;--bad:#b42318;--bad-bg:#fde4e1;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1524;--surface:#18203a;--ink:#e8ecf8;--muted:#9aa5c0;--line:#2a3558;--accent:#7da2ff;--real:#6fd6a0;--real-bg:#173a2b;--sim:#f5c26b;--sim-bg:#3d2f10;--bad:#ff8a7d;--bad-bg:#43191a}}
+:root[data-theme="dark"]{--bg:#0f1524;--surface:#18203a;--ink:#e8ecf8;--muted:#9aa5c0;--line:#2a3558;--accent:#7da2ff;--real:#6fd6a0;--real-bg:#173a2b;--sim:#f5c26b;--sim-bg:#3d2f10;--bad:#ff8a7d;--bad-bg:#43191a}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Segoe UI",system-ui,-apple-system,"Noto Sans Telugu",sans-serif}
+header{padding:20px 24px 8px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+h1{font-size:22px;margin:0;font-weight:700;letter-spacing:-.01em}
+h2{font-size:16px;margin:0 0 12px}
+.sub{color:var(--muted);font-size:13px}
+.note{margin:8px 24px 0;padding:10px 14px;border-radius:8px;background:var(--sim-bg);color:var(--sim);font-size:13px}
+main{padding:16px 24px 32px;display:grid;gap:16px;grid-template-columns:repeat(12,1fr)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px;min-width:0}
+.kpis{grid-column:span 12;display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.kpi b{display:block;font-size:26px;letter-spacing:-.02em}
+.kpi span{color:var(--muted);font-size:13px}
+.w8{grid-column:span 8}.w4{grid-column:span 4}.w6{grid-column:span 6}.w12{grid-column:span 12}
+@media(max-width:900px){.w8,.w4,.w6{grid-column:span 12}}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+th{color:var(--muted);font-weight:600;font-size:13px}
+.pill{display:inline-block;padding:2px 9px;border-radius:99px;font-size:12px;font-weight:600}
+.real,.ok{background:var(--real-bg);color:var(--real)}
+.sim,.pending{background:var(--sim-bg);color:var(--sim)}
+.bad,.refused{background:var(--bad-bg);color:var(--bad)}
+.info{background:var(--line);color:var(--ink)}
+.bar{display:grid;grid-template-columns:150px 1fr 44px;gap:10px;align-items:center;margin:8px 0;font-size:13px}
+.track{height:10px;border-radius:6px;background:var(--line);overflow:hidden}
+.fill{height:100%;background:var(--accent)}
+.row{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);font-size:14px}
+.row:last-child{border-bottom:0}
+button,select{font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:6px 12px;cursor:pointer}
+button:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.log{font-size:13px;display:grid;gap:8px}
+.log div{padding:8px 10px;border-left:3px solid var(--line);background:var(--bg);border-radius:0 6px 6px 0}
+.log .refused{border-left-color:var(--bad)}
+.fab{position:fixed;right:20px;bottom:calc(20px + env(safe-area-inset-bottom,0px));width:56px;height:56px;border-radius:50%;background:var(--accent);color:#fff;border:0;font-size:24px;box-shadow:0 4px 14px rgba(0,0,0,.25);z-index:20}
+.chat{position:fixed;right:20px;bottom:calc(88px + env(safe-area-inset-bottom,0px));width:min(380px,calc(100vw - 32px));height:min(520px,calc(100vh - 140px));background:var(--surface);border:1px solid var(--line);border-radius:12px;display:none;flex-direction:column;z-index:20;box-shadow:0 8px 28px rgba(0,0,0,.25)}
+.chat.open{display:flex}
+.chat-h{padding:12px 14px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;font-weight:700}
+.msgs{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:8px}
+.m{max-width:85%;padding:8px 12px;border-radius:12px;white-space:pre-wrap;font-size:14px}
+.m.bot{background:var(--bg);align-self:flex-start}
+.m.me{background:var(--accent);color:#fff;align-self:flex-end}
+.chips{display:flex;flex-wrap:wrap;gap:6px;padding:0 12px 8px}
+.chips button{font-size:13px;padding:4px 10px}
+.chat-f{display:flex;gap:8px;padding:10px;border-top:1px solid var(--line)}
+.chat-f input{flex:1;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+.chat-f input:focus-visible{outline:2px solid var(--accent)}
+.hide{display:none!important}
+.fab{display:none!important}
+.primary{background:#1f4fd8;color:#fff;border-color:#1f4fd8;font-weight:700}
+.m.me{background:#1f4fd8}
+.auth{min-height:100vh;display:grid;place-items:center;padding:20px}
+.authbox{width:min(400px,100%);display:grid;gap:12px}
+.authbox label{display:grid;gap:4px;font-size:13px;color:var(--muted)}
+.authbox input{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:9px 10px}
+.authbox input:focus-visible{outline:2px solid var(--accent)}
+.err{color:var(--bad);font-size:13px;min-height:1.2em}
+.banner{grid-column:span 12;display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:#1f4fd8;color:#fff;border-radius:12px;padding:20px 22px}
+.banner b{font-size:19px;display:block;margin-bottom:2px}
+.banner .big{background:#fff;color:#1f4fd8;border:0;font-weight:700;font-size:16px;padding:12px 22px;border-radius:10px}
+body.cit .adm{display:none!important}
+body.adminu .citonly{display:none!important}
+body.cit .w8{grid-column:span 12}
+</style>
+</head>
+<body>
+<div class="auth" id="auth"><div class="card authbox">
+  <h1>Citizen Assistant</h1>
+  <div class="sub">Log in to apply for certificates and track your applications. Demo accounts are stored in this browser only.</div>
+  <div class="tools"><button id="tl">Log in</button><button id="tr">Register</button></div>
+  <label id="rn" class="hide">Your name<input id="an" autocomplete="name"></label>
+  <label>Phone number<input id="ap" placeholder="Phone number or name" autocomplete="username"></label>
+  <label>Password<input id="aw" type="password" autocomplete="current-password"></label>
+  <div class="err" id="aerr" role="alert"></div>
+  <button class="primary" id="ago">Log in</button>
+</div></div>
+<header id="hdr" class="hide">
+  <div>
+    <h1>Citizen Assistant – Admin</h1>
+    <div class="sub">Agent activity, applications and integration health</div>
+  </div>
+  <div class="tools"><span class="sub" id="who"></span><button id="logout">Log out</button><button id="lang" aria-label="Switch language">తెలుగు</button><button id="theme">Theme</button></div>
+</header>
+<div class="note hide" id="note">Showing sample data for demonstration. Connect the page to your FastAPI endpoints (see API_BASE in the script) to show live records.</div>
+<main id="main" class="hide">
+  <section class="banner citonly">
+    <div><b>Want to apply for a certificate?</b>Income, ration card, birth or caste certificate. Chat with the assistant and it will fill in the application with you.<br>సర్టిఫికేట్ కోసం దరఖాస్తు చేయాలా? అసిస్టెంట్‌తో చాట్ చేయండి.</div>
+    <button class="big" id="gochat">Chat with Assistant</button>
+  </section>
+  <section class="kpis" id="kpis"></section>
+
+  <section class="card w8">
+    <h2 id="t-apps">Applications</h2>
+    <div class="tools">
+      <select id="filter" aria-label="Filter by status"><option value="all">All statuses</option><option>Submitted</option><option>Under review</option><option>Approved</option><option>Needs documents</option></select>
+      <select id="svc" aria-label="Filter by service"><option value="all">All services</option></select>
+    </div>
+    <div class="scroll"><table><thead><tr><th>Reference</th><th>Service</th><th>Channel</th><th>Status</th><th>Payment</th><th class="adm">Citizen</th></tr></thead><tbody id="apps"></tbody></table></div>
+  </section>
+
+  <section class="card w4 adm">
+    <h2>Integration health</h2>
+    <div id="integrations"></div>
+  </section>
+
+  <section class="card w6 adm">
+    <h2>Agent activity (last 24 hours)</h2>
+    <div id="agents"></div>
+  </section>
+
+  <section class="card w6 adm">
+    <h2>Messages by channel</h2>
+    <div id="channels"></div>
+    <h2 style="margin-top:18px">Language split</h2>
+    <div id="langs"></div>
+  </section>
+
+  <section class="card w12 adm">
+    <h2>Audit log and safety refusals</h2>
+    <div class="tools"><button data-f="all">All</button><button data-f="refused">Refusals only</button></div>
+    <div class="log" id="audit"></div>
+  </section>
+</main>
+<button class="fab" id="fab" aria-label="Open citizen assistant chat">💬</button>
+<div class="chat" id="chat" role="dialog" aria-label="Citizen assistant chat">
+  <div class="chat-h"><span>Citizen Assistant</span><span><span class="pill sim">Sandbox</span> <button id="chatx" aria-label="Close chat">✕</button></span></div>
+  <div class="msgs" id="msgs" aria-live="polite"></div>
+  <div class="chips" id="chips"></div>
+  <div class="chat-f"><input id="cin" placeholder="Type here / ఇక్కడ టైప్ చేయండి" aria-label="Message"><button id="csend">Send</button></div>
+</div>
+<script>
+var API_BASE = ""; // e.g. "https://your-app.onrender.com/api" – leave empty to use sample data
+var data = {
+  apps:[
+    ["APP-2026-0412","Income certificate","Web","Approved","success"],
+    ["APP-2026-0413","Ration card update","WhatsApp","Under review","pending"],
+    ["APP-2026-0414","Birth certificate","IVR","Submitted","success"],
+    ["APP-2026-0415","Caste certificate","Web","Needs documents","pending"],
+    ["APP-2026-0416","Income certificate","WhatsApp","Submitted","failed"],
+    ["APP-2026-0417","Ration card update","Web","Approved","success"]
+  ],
+  agents:[["Supervisor",412],["RAG retrieval",366],["Government information",298],["Application filling",141],["Document processing",97],["Payment",58],["Appointment booking",44],["Tracking",120],["Notification",205],["Safety & validation",412]],
+  channels:[["Web",52],["WhatsApp",31],["IVR",17]],
+  langs:[["Telugu",58],["English",42]],
+  integrations:[["PostgreSQL","real"],["Gemini API","real"],["ChromaDB vector store","real"],["Payment gateway (test mode)","sim"],["WhatsApp adapter (sandbox)","sim"],["IVR adapter (sandbox)","sim"],["Government submission API","sim"]],
+  audit:[
+    ["10:42","info","Supervisor routed intent: apply for income certificate (te)"],
+    ["10:43","info","RAG returned 3 cited chunks, status verified"],
+    ["10:44","refused","Refused to state eligibility: no verified source found"],
+    ["10:47","info","Payment confirmed by user; test gateway returned success"],
+    ["10:51","refused","Blocked submission: user had not confirmed draft"],
+    ["10:55","info","Notification sent via WhatsApp sandbox"]
+  ]
+};
+var T={en:{lang:"తెలుగు",apps:"Applications"},te:{lang:"English",apps:"దరఖాస్తులు"}};
+var cur="en", $=function(i){return document.getElementById(i)};
+function pill(t,c){return '<span class="pill '+c+'">'+t+'</span>'}
+function kpis(){
+  var k=KP();
+  $("kpis").innerHTML=k.map(function(x){return '<div class="card kpi"><b>'+x[1]+'</b><span>'+x[0]+'</span></div>'}).join("");
+}
+function apps(){
+  var s=$("filter").value,v=$("svc").value;
+  var rows=vis().filter(function(a){return (s==="all"||a[3]===s)&&(v==="all"||a[1]===v)});
+  $("apps").innerHTML=rows.length?rows.map(function(a){
+    var c=a[3]==="Approved"?"ok":a[3]==="Needs documents"?"bad":"pending";
+    var p=a[4]==="success"?"ok":a[4]==="failed"?"bad":"pending";
+    return "<tr><td>"+a[0]+"</td><td>"+a[1]+"</td><td>"+a[2]+"</td><td>"+stCell(a)+"</td><td>"+pill(a[4],p)+"</td><td class=\"adm\">"+esc(a[6])+" ("+esc(a[5])+")</td></tr>";
+  }).join(""):'<tr><td colspan="6">No applications match these filters. Clear a filter to see all.</td></tr>';
+}
+function bars(id,list,max){
+  $(id).innerHTML=list.map(function(x){return '<div class="bar"><span>'+x[0]+'</span><div class="track"><div class="fill" style="width:'+(x[1]/max*100)+'%"></div></div><span>'+x[1]+(max===100?"%":"")+'</span></div>'}).join("");
+}
+function integ(){
+  $("integrations").innerHTML=data.integrations.map(function(i){return '<div class="row"><span>'+i[0]+'</span>'+pill(i[1]==="real"?"Real":"Sandbox",i[1])+'</div>'}).join("");
+}
+function audit(f){
+  var l=data.audit.filter(function(a){return f==="all"||a[1]===f});
+  $("audit").innerHTML=l.map(function(a){return '<div class="'+a[1]+'"><b>'+a[0]+'</b> &nbsp;'+a[2]+'</div>'}).join("");
+}
+var svcs=[];data.apps.forEach(function(a){if(svcs.indexOf(a[1])<0)svcs.push(a[1])});
+svcs.forEach(function(s){var o=document.createElement("option");o.textContent=s;$("svc").appendChild(o)});
+$("filter").onchange=apps;$("svc").onchange=apps;
+document.querySelectorAll("[data-f]").forEach(function(b){b.onclick=function(){audit(b.getAttribute("data-f"))}});
+$("lang").onclick=function(){cur=cur==="en"?"te":"en";$("lang").textContent=T[cur].lang;$("t-apps").textContent=T[cur].apps};
+$("theme").onclick=function(){var r=document.documentElement,d=r.getAttribute("data-theme");r.setAttribute("data-theme",d==="dark"?"light":"dark")};
+var SV={
+ income:{n:"Income certificate",k:["income","ఆదాయ"],f:[["your full name","మీ పూర్తి పేరు"],["your father's or husband's name","మీ తండ్రి లేదా భర్త పేరు"],["your village or town and district","మీ గ్రామం/పట్టణం మరియు జిల్లా"],["your family's annual income in rupees","మీ కుటుంబ వార్షిక ఆదాయం (రూపాయల్లో)"],["the purpose of the certificate","సర్టిఫికెట్ ఉద్దేశ్యం"]]},
+ ration:{n:"Ration card update",k:["ration","రేషన్"],f:[["the head of family's full name","కుటుంబ యజమాని పూర్తి పేరు"],["your current address and district","మీ ప్రస్తుత చిరునామా మరియు జిల్లా"],["the number of family members","కుటుంబ సభ్యుల సంఖ్య"],["what you want to update on the card","కార్డులో ఏమి మార్చాలి"]]},
+ birth:{n:"Birth certificate",k:["birth","జనన"],f:[["the child's full name","బిడ్డ పూర్తి పేరు"],["the date of birth","పుట్టిన తేదీ"],["the place of birth","పుట్టిన ప్రదేశం"],["the father's name","తండ్రి పేరు"]]},
+ caste:{n:"Caste certificate",k:["caste","కుల"],f:[["your full name","మీ పూర్తి పేరు"],["your father's name","మీ తండ్రి పేరు"],["your address and district","మీ చిరునామా మరియు జిల్లా"]]}
+};
+var st={svc:null,i:0,a:[],stage:"idle"},cl="en";
+function say(t,w){var d=document.createElement("div");d.className="m "+w;d.textContent=t;$("msgs").appendChild(d);$("msgs").scrollTop=1e9}
+function tm(){var d=new Date();return ("0"+d.getHours()).slice(-2)+":"+("0"+d.getMinutes()).slice(-2)}
+function log(k,t){data.audit.push([tm(),k,t]);audit("all")}
+function L(en,te){return cl==="te"?te:en}
+function ask(){var f=SV[st.svc].f[st.i];say(L("Please tell me "+f[0]+".","దయచేసి "+f[1]+" చెప్పండి."),"bot")}
+function reset(){st={svc:null,i:0,a:[],stage:"idle"}}
+function chips(){$("chips").innerHTML="";Object.keys(SV).forEach(function(k){var b=document.createElement("button");b.textContent=SV[k].n;b.onclick=function(){send(SV[k].n)};$("chips").appendChild(b)})}
+function submit(){
+ var s=SV[st.svc],ref="APP-2026-"+(418+data.apps.length);
+ data.apps.unshift([ref,s.n,"Web","Under review","pending",me.phone,me.name]);saveApps();
+ $("filter").value="all";$("svc").value="all";
+ if([].some.call($("svc").options,function(o){return o.textContent===s.n})===false){var o=document.createElement("option");o.textContent=s.n;$("svc").appendChild(o)}
+ kpis();apps();
+ log("info","Application filling agent created "+ref+" ("+s.n+") after user confirmation");
+ say(L("Your application "+ref+" has been created and is now Under review. This is a sandbox submission, not a real government filing. You can see it at the top of the Applications table.","మీ దరఖాస్తు "+ref+" సృష్టించబడింది, ప్రస్తుతం సమీక్షలో ఉంది. ఇది శాండ్‌బాక్స్ సమర్పణ, నిజమైన ప్రభుత్వ దాఖలు కాదు. దరఖాస్తుల పట్టికలో పైన చూడవచ్చు."),"bot");
+ reset()
+}
+function handle(t){
+ var x=t.toLowerCase();
+ if(/[\u0C00-\u0C7F]/.test(t))cl="te";
+ if(["cancel","stop","రద్దు"].some(function(w){return x.indexOf(w)>=0})){reset();say(L("Cancelled. Nothing was submitted. Tell me which service you need.","రద్దు చేయబడింది. ఏమీ సమర్పించలేదు. మీకు ఏ సేవ కావాలో చెప్పండి."),"bot");return}
+ if(st.stage==="confirm"){
+  if(["yes","confirm","ok","అవును","సరే"].some(function(w){return x===w||x.indexOf(w)===0}))return submit();
+  if(["no","కాదు"].some(function(w){return x===w}))return handle("cancel");
+  say(L("Please reply yes to submit or no to cancel.","సమర్పించడానికి అవును, రద్దుకు కాదు అని చెప్పండి."),"bot");return}
+ if(st.stage==="collect"){
+  st.a.push(t);st.i++;
+  if(st.i<SV[st.svc].f.length)return ask();
+  st.stage="confirm";
+  var s=SV[st.svc],sum=s.n+"\n"+s.f.map(function(f,j){return "• "+f[0]+": "+st.a[j]}).join("\n");
+  say(L("Here is your draft:\n"+sum+"\n\nShall I submit this? Reply yes or no.","మీ డ్రాఫ్ట్:\n"+sum+"\n\nదీన్ని సమర్పించమంటారా? అవును లేదా కాదు అని చెప్పండి."),"bot");return}
+ if(["eligib","documents","అర్హత","పత్రాలు"].some(function(w){return x.indexOf(w)>=0})){
+  log("refused","Refused to state eligibility or required documents: no verified source connected");
+  say(L("I can't state eligibility rules or required documents without a verified official source, and none is connected yet. Please check the official department page.","ధృవీకరించిన అధికారిక మూలం లేకుండా అర్హత నియమాలు లేదా అవసరమైన పత్రాలను చెప్పలేను. దయచేసి అధికారిక శాఖ పేజీని చూడండి."),"bot");return}
+ var key=Object.keys(SV).filter(function(k){return SV[k].k.concat([SV[k].n.toLowerCase()]).some(function(w){return x.indexOf(w)>=0})})[0];
+ if(!key){say(L("I can help with an income certificate, ration card update, birth certificate or caste certificate. Which one do you need?","నేను ఆదాయ ధృవీకరణ, రేషన్ కార్డ్ మార్పు, జనన ధృవీకరణ లేదా కుల ధృవీకరణతో సహాయం చేయగలను. మీకు ఏది కావాలి?"),"bot");return}
+ st={svc:key,i:0,a:[],stage:"collect"};
+ log("info","Supervisor routed intent to application filling: "+SV[key].n+" ("+cl+")");
+ say(L("I'll help you apply for a "+SV[key].n.toLowerCase()+". I'll ask one question at a time.",""+SV[key].n+" కోసం దరఖాస్తు చేయడంలో సహాయం చేస్తాను. ఒక్కో ప్రశ్న అడుగుతాను."),"bot");ask()
+}
+function send(t){t=(t||$("cin").value).trim();if(!t)return;$("cin").value="";say(t,"me");handle(t)}
+$("fab").onclick=function(){var c=$("chat");c.classList.toggle("open");if(c.classList.contains("open")&&!$("msgs").children.length){say("Hello! Which service do you need? / నమస్కారం! మీకు ఏ సేవ కావాలి?","bot");chips()}$("cin").focus()};
+$("chatx").onclick=function(){$("chat").classList.remove("open")};
+$("csend").onclick=function(){send()};
+$("cin").onkeydown=function(e){if(e.key==="Enter")send()};
+var users=ld('ca_users',[]),me=null,mode='login',ADM={name:'Main Assistant',phone:'admin',role:'admin',hash:''};
+function ld(k,d){try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}}
+function sv(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function sh(s){return crypto.subtle.digest('SHA-256',new TextEncoder().encode(s)).then(function(b){return Array.prototype.map.call(new Uint8Array(b),function(x){return ('0'+x.toString(16)).slice(-2)}).join('')})}
+data.apps.forEach(function(a){a.push('sample','Sample citizen')});
+data.apps=ld('ca_apps',[]).concat(data.apps);
+function saveApps(){sv('ca_apps',data.apps.filter(function(a){return a[5]!=='sample'}))}
+function vis(){return me.role==='admin'?data.apps:data.apps.filter(function(a){return a[5]===me.phone})}
+function KP(){var v=vis(),n=function(s){return v.filter(function(a){return a[3]===s}).length};
+ if(me.role==='admin')return [['All applications',v.length],['Awaiting review',n('Under review')],['Citizens registered',users.length],['Safety refusals',data.audit.filter(function(a){return a[1]==='refused'}).length],['Conversations today',412]];
+ return [['My applications',v.length],['Under review',n('Under review')],['Approved',n('Approved')]]}
+function stCell(a){var c=a[3]==='Approved'?'ok':a[3]==='Needs documents'?'bad':'pending';
+ if(me.role!=='admin')return pill(a[3],c);
+ return '<select data-r="'+esc(a[0])+'" onchange="setSt(this)" aria-label="Status of '+esc(a[0])+'">'+['Submitted','Under review','Approved','Needs documents'].map(function(o){return '<option'+(o===a[3]?' selected':'')+'>'+o+'</option>'}).join('')+'</select>'}
+function setSt(el){data.apps.forEach(function(a){if(a[0]===el.dataset.r)a[3]=el.value});saveApps();log('info','Admin set '+el.dataset.r+' to '+el.value);apps();kpis()}
+function showApp(){
+ document.body.className=me.role==='admin'?'adminu':'cit';
+ $('auth').classList.add('hide');['hdr','main'].forEach(function(i){$(i).classList.remove('hide')});
+ $('note').classList.toggle('hide',me.role!=='admin');
+ $('who').textContent=me.name+' ('+me.role+')';
+ $('t-apps').textContent=me.role==='admin'?'All citizen applications':'My applications';
+ $('msgs').innerHTML='';$('chips').innerHTML='';$('chat').classList.remove('open');reset();cl='en';
+ kpis();apps()}
+function enter(u){me=u;try{sessionStorage.setItem('ca_me',u.phone)}catch(e){}$('aw').value='';$('aerr').textContent='';showApp()}
+function setMode(m){mode=m;$('rn').classList.toggle('hide',m!=='register');$('ago').textContent=m==='login'?'Log in':'Create account';$('ap').placeholder=m==='login'?'Phone number or name':'10-digit phone number';$('aerr').textContent=''}
+function aerr(t){$('aerr').textContent=t}
+$('tl').onclick=function(){setMode('login')};
+$('tr').onclick=function(){setMode('register')};
+$('ago').onclick=function(){
+ var id=$('ap').value.trim(),pw=$('aw').value;
+ if(!id||!pw)return aerr('Enter your phone number or name, and your password.');
+ sh(pw).then(function(h){
+  if(mode==='register'){
+   var nm=$('an').value.trim();
+   if(!nm)return aerr('Enter your name.');
+   if(!/^\d{10}$/.test(id))return aerr('Enter a 10-digit phone number.');
+   if(pw.length<6)return aerr('Use a password of at least 6 characters.');
+   if(users.some(function(x){return x.phone===id}))return aerr('This phone number is already registered. Log in instead.');
+   var nu={name:nm,phone:id,hash:h,role:'citizen'};users.push(nu);sv('ca_users',users);return enter(nu)}
+  var u=[ADM].concat(users).filter(function(x){return (x.phone===id||x.name.toLowerCase()===id.toLowerCase())&&x.hash===h})[0];
+  if(!u)return aerr('Phone number, name or password is wrong. Try again.');
+  enter(u)})};
+$('aw').onkeydown=function(e){if(e.key==='Enter')$('ago').onclick()};
+$('logout').onclick=function(){me=null;try{sessionStorage.removeItem('ca_me')}catch(e){}document.body.className='';$('auth').classList.remove('hide');['hdr','main','note'].forEach(function(i){$(i).classList.add('hide')});$('chat').classList.remove('open');setMode('login')};
+$('gochat').onclick=function(){$('fab').onclick()};
+integ();audit('all');
+sh('admin123').then(function(h){ADM.hash=h;var p=null;try{p=sessionStorage.getItem('ca_me')}catch(e){}var u=[ADM].concat(users).filter(function(x){return x.phone===p})[0];if(u)enter(u)});
+bars("agents",data.agents,450);bars("channels",data.channels,100);bars("langs",data.langs,100);
+</script>
+</body>
+</html>
